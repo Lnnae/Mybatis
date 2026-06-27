@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.atguigu.mybatis.mapper.DeptMapper">
+    <select id="getEmpAndDeptStep" resultType="Dept">
+        select * from t_dept where dept_id = #{deptId}
+    </select>
+    
+    <!--一对多的处理-->
+    <!--
+            现在是dept_id比作一,emp为次级
+            因为我在Dept中定义了一个List，它可以取出多个对象的值
+            ofType是dept要映射"的对象"为Emp,我可以是别的对象xxx，但是要提前创建类以及数据库创建好
+    -->
+    <resultMap id="deptResultMap" type="Dept">
+        <id column="dept_id" property="deptId"></id>
+        <result column="dept_name" property="deptName"></result>
+        <collection property="emps" ofType="Emp">
+            <!--进行映射-->
+            <id column="emp_id" property="empID"></id>
+            <result column="emp_name" property="empName"></result>
+            <result column="age" property="age"></result>
+            <result column="gender" property="gender"></result>
+        </collection>
+
+    </resultMap>
+<!--    Dept getDeptAndDeptId(@Param("deptId") Integer deptId);-->
+    <select id="getDeptAndDeptId" resultMap="deptResultMap">
+        select * from t_dept
+        left join t_emp
+        on t_dept.dept_id = t_emp.dept_id
+        where t_dept.dept_id = #{deptId}
+    </select>
+
+<!-- 分布查询   Dept getDeptAndByStep(@Param("deptId") Integer deptId);-->
+    <resultMap id="deptAndEmpResultMap" type="Dept">
+        <id column="dept_id" property="deptId"></id>
+        <result column="dept_name" property="deptName"></result>
+        <collection property="emps"
+                    select="com.atguigu.mybatis.mapper.EmpMapper.getDeptAndByStep2"
+                    column="dept_id"
+                    fetchType="lazy"></collection>
+    </resultMap>
+    <select id="getDeptAndByStep" resultMap="deptAndEmpResultMap">
+        select *from t_dept where dept_id= #{deptId}
+    </select>
+
+</mapper>

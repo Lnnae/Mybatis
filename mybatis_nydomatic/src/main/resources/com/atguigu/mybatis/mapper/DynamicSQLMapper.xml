@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.atguigu.mybatis.mapper.DynamicSQLMapper">
+
+<!--    List<Emp> getEmpByCondition(Emp emp);-->
+    <!--
+            if
+            and
+            where
+    -->
+    <select id="getEmpByCondition" resultType="Emp">
+        select *from t_emp
+        <trim prefix="where" suffixOverrides="and | or" >
+            <if test="empName != null and empName != ''">
+                emp_name = #{empName} and
+            </if>
+            <if test="age != null and age != ''">
+                 age = #{age} and
+            </if>
+            <if test="gender != null and gender != ''">
+                 gender = #{gender}
+            </if>
+
+        </trim>
+    </select>
+
+    <select id="getEmpByConditionTwo" resultType="Emp">
+        select *from t_emp
+        <where>
+            <if test="empName != null and empName != ''">
+                emp_name = #{empName}
+            </if>
+            <if test="age != null and age != ''">
+                and age = #{age}
+            </if>
+            <if test="gender != null and gender != ''">
+                and gender = #{gender}
+            </if>
+        </where>
+
+    </select>
+
+    <select id="getEmpByConditionOne" resultType="Emp">
+        select *from t_emp where
+        <if test="empName != null and empName != ''">
+            emp_name = #{empName}
+        </if>
+        <if test="age != null and age != ''">
+            and age = #{age}
+        </if>
+        <if test="gender != null and gender != ''">
+            and gender = #{gender}
+        </if>
+    </select>
+
+    <!--List<Emp> getEmpListByChoose(Emp emp);-->
+    <!--
+            相当于if else，如果第一个符合条件，那么就不会执行下面的when了
+            如果加了and就会报错
+    -->
+    <select id="getEmpListByChoose" resultType="Emp">
+        select * from t_emp
+        <where>
+            <choose>
+                <when test="empName != '' and empName != null">
+                    emp_name = #{empName}
+                </when>
+                <when test="age != '' and age != null">
+                    age = #{age}
+                </when>
+                <when test="gender != '' and gender != null">
+                    gender = #{gender}
+                </when>
+            </choose>
+        </where>
+    </select>
+
+<!--       void InsertList(@Param("emp") List<Emp> emp);-->
+    <!--
+            foreach
+            id
+            collection
+            item
+            separator
+    -->
+
+    <insert id="InsertList">
+        insert into t_emp values
+        <foreach collection="emp" item="emp" separator=",">
+            (null ,#{emp.empName}, #{emp.age},#{emp.gender},null )
+        </foreach>
+    </insert>
+
+    <delete id="DeleteList">
+        delete from t_emp where age in
+        <foreach collection="empDelete" item="age" open="(" separator="," close=")">
+            #{age}
+        </foreach>
+    </delete>
+</mapper>

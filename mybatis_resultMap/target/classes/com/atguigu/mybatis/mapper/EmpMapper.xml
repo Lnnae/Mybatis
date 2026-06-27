@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.atguigu.mybatis.mapper.EmpMapper">
+
+    <resultMap id="empResultMap" type="Emp">
+        <id column="emp_id" property="empID"></id>
+        <result column="emp_name" property="empName"></result>
+        <result column="age" property="age"></result>
+        <result column="gender" property="gender"></result>
+    </resultMap>
+    <select id="getEmpId" resultMap="empResultMap">
+        select *
+        from t_emp
+        where emp_id = #{empId}
+    </select>
+
+    <!--    Emp getEmpId(@Param("empId") Integer id);-->
+    <select id="getEmpIdold" resultType="Emp">
+        <!-- select emp_id empId, emp_name empName, age, gender from t_emp where emp_id = #{empId}-->
+
+    </select>
+
+
+    <!--    Emp getEmpIdDept(@Param("EmpId") Integer EmpId);-->
+    <resultMap id="empRuslutMapDept" type="Emp">
+        <id column="emp_id" property="empID"></id>
+        <result column="emp_name" property="empName"></result>
+        <result column="age" property="age"></result>
+        <result column="gender" property="gender"></result>
+        <!--
+                association处理多对一的关系
+                javaType处理对象的类型
+                property映射关系的属性的名字
+        -->
+        <association property="dept" javaType="Dept">
+            <id column="dept_id" property="deptId"></id>
+            <result column="dept_name" property="deptName"></result>
+        </association>
+    <!--        <result column="dept_id" property="dept.deptId"></result>-->
+    <!--        <result column="dept_name" property="dept.deptName"></result>-->
+    </resultMap>
+
+    <select id="getEmpIdDept" resultMap="empRuslutMapDept">
+        select t_emp.*,
+               t_dept.*
+        from t_emp
+        left join t_dept
+        on t_emp.dept_id = t_dept.dept_id
+        where t_emp.emp_id = #{EmpId}
+    </select>
+
+    <!--    使用分步查询处理多对一的映射关系-->
+    <resultMap id="empRuslutMapDeptOneByOne" type="Emp">
+        <id column="emp_id" property="empID"></id>
+        <result column="emp_name" property="empName"></result>
+        <result column="age" property="age"></result>
+        <result column="gender" property="gender"></result>
+
+<!--    Dept getEmpAndDeptStep(@Param("deptId") Integer deptId);-->
+        <!--
+            分布查询适用两个及以上信息的查询
+            association 处理的是“那个对象”，collection 处理的是“那群对象
+            association（关联）—— 处理“多对一”或“一对一”
+            select设置分布查询的下一步唯一标识
+            column设置分布查询的sql条件
+            fetchType设置延迟加载或者立刻加载
+            collection一对多情况下
+        -->
+        <association property="dept" fetchType="lazy"
+                     select="com.atguigu.mybatis.mapper.DeptMapper.getEmpAndDeptStep"
+                     column="dept_id">
+        </association>
+    </resultMap>
+    <!--    Emp getEmpIdDeptOneByOne(@Param("EmpId") Integer EmpId);-->
+    <select id="getEmpIdDeptOneByOne" resultMap="empRuslutMapDeptOneByOne">
+        select * from t_emp where emp_id = #{EmpId}
+    </select>
+
+<!--分布查询第二步 List<Emp> getDeptAndByStep2(@Param("deptId") Integer deptId);-->
+    <select id="getDeptAndByStep2" resultType="Emp">
+        select * from t_emp where dept_id = #{deptId}
+    </select>
+</mapper>
